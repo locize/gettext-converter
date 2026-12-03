@@ -387,6 +387,7 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = _default;
 var _cldrConv = _interopRequireDefault(require("./cldrConv.js"));
+var _shared = require("./shared.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -409,7 +410,7 @@ function _default(input) {
     compatibilityJSON = _ref.compatibilityJSON,
     language = _ref.language;
   var locale = arguments.length > 2 ? arguments[2] : undefined;
-  var flat = {};
+  var flat = Object.create(null);
   function handleOldFormat(appendTo, obj, parentKey) {
     Object.keys(obj || {}).forEach(function (m) {
       var kv;
@@ -496,9 +497,9 @@ function _default(input) {
       if (pluralIndex < 0) pluralIndex = regexIndexOf(key, new RegExp("_(".concat(FORMS.join('|'), ")$")));
       var isPlural = pluralIndex > -1;
       var code = locale || language;
-      var cldrRule = _cldrConv.default[code] || _cldrConv.default[code.split(/-|_/)[0]];
+      var cldrRule = (0, _shared.ownValue)(_cldrConv.default, code) || (0, _shared.ownValue)(_cldrConv.default, code.split(/-|_/)[0]);
       if (!cldrRule && locale && language) {
-        cldrRule = _cldrConv.default[language] || _cldrConv.default[language.split(/-|_/)[0]];
+        cldrRule = (0, _shared.ownValue)(_cldrConv.default, language) || (0, _shared.ownValue)(_cldrConv.default, language.split(/-|_/)[0]);
       }
       if (!cldrRule) isPlural = false;
       if (ignorePlurals) isPlural = false;
@@ -593,7 +594,7 @@ function _default(input) {
   return flat;
 }
 module.exports = exports.default;
-},{"./cldrConv.js":1}],3:[function(require,module,exports){
+},{"./cldrConv.js":1,"./shared.js":14}],3:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -603,8 +604,8 @@ exports.default = i18next2js;
 var _arrify = _interopRequireDefault(require("arrify"));
 var _flatten = _interopRequireDefault(require("./flatten.js"));
 var _options = require("./options.js");
+var _shared = require("./shared.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 var getGettextPluralPosition = function getGettextPluralPosition(ext, suffix) {
   if (ext) {
     for (var i = 0; i < ext.numbers.length; i += 1) {
@@ -614,7 +615,7 @@ var getGettextPluralPosition = function getGettextPluralPosition(ext, suffix) {
   return -1;
 };
 var getPluralArray = function getPluralArray(locale, translation, plurals) {
-  var ext = plurals[locale.toLowerCase()] || plurals[locale.split(/_|-/)[0].toLowerCase()] || plurals.dev;
+  var ext = (0, _shared.ownValue)(plurals, locale.toLowerCase()) || (0, _shared.ownValue)(plurals, locale.split(/_|-/)[0].toLowerCase()) || plurals.dev;
   var pArray = [];
   for (var i = 0, len = translation.plurals.length; i < len; i += 1) {
     var plural = translation.plurals[i];
@@ -664,7 +665,7 @@ var parseGettext = function parseGettext(locale, data) {
   };
   var plurals = (0, _options.getPlurals)(options);
   var setLocaleAsLanguageHeader = (0, _options.getSetLocaleAsLanguageHeader)(options);
-  var ext = plurals[locale.toLowerCase()] || plurals[locale.split(/_|-/)[0].toLowerCase()] || plurals.dev;
+  var ext = (0, _shared.ownValue)(plurals, locale.toLowerCase()) || (0, _shared.ownValue)(plurals, locale.split(/_|-/)[0].toLowerCase()) || plurals.dev;
   var trans = {};
   var isFuzzyEntry = fuzzyMatcher(options);
   out.headers['plural-forms'] = "nplurals=".concat(ext.numbers.length, "; plural=").concat(ext.plurals);
@@ -687,12 +688,12 @@ var parseGettext = function parseGettext(locale, data) {
       if (ext.numbers.length !== 1) {
         pArray.splice(getGettextPluralPosition(ext, kv.pluralNumber - 1), 0, kv.value);
       }
-      if (_typeof(trans[kv.context]) !== 'object') trans[kv.context] = {};
+      if (!(0, _shared.hasOwn)(trans, kv.context)) (0, _shared.safeSet)(trans, kv.context, {});
       if (options.keyasareference) {
-        if (_typeof(trans[kv.context][kv.value]) === 'object') {
+        if ((0, _shared.hasOwn)(trans[kv.context], kv.value)) {
           trans[kv.context][kv.value].comments.reference.push(kv.key);
         } else {
-          trans[kv.context][kv.value] = {
+          (0, _shared.safeSet)(trans[kv.context], kv.value, {
             msgctxt: kv.context,
             msgid: pArray[0],
             msgid_plural: pArray.slice(1, pArray.length),
@@ -700,7 +701,7 @@ var parseGettext = function parseGettext(locale, data) {
             comments: {
               reference: [kv.key]
             }
-          };
+          });
         }
         if (kv.key !== kv.value) {
           delkeys.push([kv.context, kv.key]);
@@ -713,37 +714,37 @@ var parseGettext = function parseGettext(locale, data) {
           msgid = p[0];
           msgid_plural = p[1];
         }
-        trans[kv.context][kv.key] = {
+        (0, _shared.safeSet)(trans[kv.context], kv.key, {
           msgctxt: kv.context,
           msgid: msgid,
           msgid_plural: msgid_plural,
           msgstr: pArray
-        };
+        });
       }
     } else {
-      if (_typeof(trans[kv.context]) !== 'object') trans[kv.context] = {};
+      if (!(0, _shared.hasOwn)(trans, kv.context)) (0, _shared.safeSet)(trans, kv.context, {});
       if (options.keyasareference) {
-        if (_typeof(trans[kv.context][kv.value]) === 'object') {
+        if ((0, _shared.hasOwn)(trans[kv.context], kv.value)) {
           trans[kv.context][kv.value].comments.reference.push(kv.key);
         } else {
-          trans[kv.context][kv.value] = {
+          (0, _shared.safeSet)(trans[kv.context], kv.value, {
             msgctxt: kv.context,
             msgid: kv.value,
             msgstr: (0, _arrify.default)(kv.translated_value),
             comments: {
               reference: [kv.key]
             }
-          };
+          });
         }
         if (kv.key !== kv.value) {
           delkeys.push([kv.context, kv.key]);
         }
       } else {
-        trans[kv.context][kv.key] = {
+        (0, _shared.safeSet)(trans[kv.context], kv.key, {
           msgctxt: kv.context,
           msgid: kv.key,
           msgstr: (0, _arrify.default)(kv.value)
-        };
+        });
       }
     }
     if (isFuzzyEntry(kv)) {
@@ -787,7 +788,7 @@ function i18next2js(locale, body) {
   return parseGettext(locale, flat, options);
 }
 module.exports = exports.default;
-},{"./flatten.js":2,"./options.js":8,"arrify":15}],4:[function(require,module,exports){
+},{"./flatten.js":2,"./options.js":8,"./shared.js":14,"arrify":15}],4:[function(require,module,exports){
 "use strict";
 
 Object.defineProperty(exports, "__esModule", {
@@ -905,12 +906,12 @@ var getGettextValues = function getGettextValues(value, locale, targetKey, optio
   var plurals = (0, _options.getPlurals)(options);
   var isPlural = !!value.msgid_plural || value.msgid_plural === '';
   if (!isPlural) return emptyOrObject(targetKey, values === undefined ? '' : values[0], options);
-  var ext = plurals[locale.toLowerCase()] || plurals[locale.split(/_|-/)[0].toLowerCase()] || plurals.dev;
+  var ext = (0, _shared.ownValue)(plurals, locale.toLowerCase()) || (0, _shared.ownValue)(plurals, locale.split(/_|-/)[0].toLowerCase()) || plurals.dev;
   var gettextValues = {};
   for (var i = 0; i < values.length; i += 1) {
     var pluralSuffix = getI18nextPluralExtension(ext, i);
     if (options.compatibilityJSON === 'v4') {
-      var cldrRule = _cldrConv.default[locale] || _cldrConv.default[locale.split(/-|_/)[0]];
+      var cldrRule = (0, _shared.ownValue)(_cldrConv.default, locale) || (0, _shared.ownValue)(_cldrConv.default, locale.split(/-|_/)[0]);
       if (cldrRule && cldrRule.toCldr[pluralSuffix] !== undefined && FORMS[cldrRule.toCldr[pluralSuffix]]) {
         pluralSuffix = "_".concat(FORMS[cldrRule.toCldr[pluralSuffix]]);
       }
@@ -930,7 +931,7 @@ function _default(js) {
         if (data[ctx][key].comments && data[ctx][key].comments.reference) {
           data[ctx][key].comments.reference.split(/\r?\n|\r/).forEach(function (id) {
             var x = data[ctx][key];
-            data[ctx][id] = x;
+            (0, _shared.safeSet)(data[ctx], id, x);
             if (options.skipUntranslated && (x.msgstr.length === 1 && !x.msgstr[0] || isFuzzy(x))) {
               return;
             }
@@ -979,7 +980,8 @@ function _default(js) {
         var x = 0;
         while (_keys[x] !== undefined && _keys[x] !== null) {
           if (x < _keys.length - 1) {
-            appendTo[_keys[x]] = appendTo[_keys[x]] || {};
+            if (_typeof(appendTo) !== 'object') appendTo = {};
+            if (!(0, _shared.hasOwn)(appendTo, _keys[x]) || !appendTo[_keys[x]]) (0, _shared.safeSet)(appendTo, _keys[x], {});
             appendTo = appendTo[_keys[x]];
           } else {
             targetKey = _keys[x];
@@ -1678,7 +1680,22 @@ exports.compareMsgid = compareMsgid;
 exports.foldLine = foldLine;
 exports.formatCharset = void 0;
 exports.generateHeader = generateHeader;
-var UNSAFE_KEYS = exports.UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype'];
+exports.safeSet = exports.ownValue = exports.hasOwn = void 0;
+var UNSAFE_KEYS = exports.UNSAFE_KEYS = ['__proto__'];
+var hasOwn = exports.hasOwn = function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+};
+var ownValue = exports.ownValue = function ownValue(obj, key) {
+  return hasOwn(obj, key) ? obj[key] : undefined;
+};
+var safeSet = exports.safeSet = function safeSet(obj, key, value) {
+  return Object.defineProperty(obj, key, {
+    value: value,
+    writable: true,
+    enumerable: true,
+    configurable: true
+  });
+};
 var HEADERS = exports.HEADERS = new Map([['project-id-version', 'Project-Id-Version'], ['report-msgid-bugs-to', 'Report-Msgid-Bugs-To'], ['pot-creation-date', 'POT-Creation-Date'], ['po-revision-date', 'PO-Revision-Date'], ['last-translator', 'Last-Translator'], ['language-team', 'Language-Team'], ['language', 'Language'], ['content-type', 'Content-Type'], ['content-transfer-encoding', 'Content-Transfer-Encoding'], ['plural-forms', 'Plural-Forms'], ['mime-version', 'MIME-Version']]);
 var formatCharset = exports.formatCharset = function formatCharset() {
   var charset = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'iso-8859-1';
