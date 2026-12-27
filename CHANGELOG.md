@@ -1,3 +1,8 @@
+### 1.4.3
+
+- security: `po2js` and `po2i18next` with a Buffer looked for the charset of the file with a regular expression that takes quadratic time on many empty lines: 80 KB of them blocked for about 3 seconds, 200 KB for about 15. It takes linear time now. A file passed as a string was not affected ([GHSA-m7h9-48qf-35rm](https://github.com/locize/gettext-converter/security/advisories/GHSA-m7h9-48qf-35rm), reported by [@salemalem](https://github.com/salemalem))
+- fix: the charset is also found when six or more empty lines are before the header, and in a file that holds only a header after other lines
+
 ### 1.4.2
 
 - fix: `js2i18next` / `po2i18next` keep a msgid named `constructor` or `prototype`, also as a segment of a nested one (`a##constructor`), which they left out since 1.3.3. `__proto__` is still left out

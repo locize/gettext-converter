@@ -1398,13 +1398,13 @@ var handleCharset = function handleCharset() {
   var buf = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : '';
   var defaultCharset = arguments.length > 1 ? arguments[1] : undefined;
   var str = buf.toString();
-  var pos;
   var headers = '';
   var match;
   var charset = defaultCharset;
-  if ((pos = str.search(/^\s*msgid/im)) >= 0) {
-    pos = pos + str.substr(pos + 5).search(/^\s*(msgid|msgctxt)/im);
-    headers = str.substr(0, pos >= 0 ? pos + 5 : str.length);
+  if (match = /^[ \t\uFEFF]*msgid/im.exec(str)) {
+    var start = match.index + match[0].length;
+    var next = str.substring(start).search(/^[ \t]*(msgid|msgctxt)/im);
+    headers = next >= 0 ? str.substring(0, start + next) : str;
   }
   if (match = headers.match(/[; ]charset\s*=\s*([\w-]+)(?:[\s;]|\\n)*"\s*$/mi)) {
     charset = (0, _shared.formatCharset)(match[1], defaultCharset);

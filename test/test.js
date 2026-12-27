@@ -388,3 +388,28 @@ describe('msgctxt with a separator that ordinary text never contains', () => {
     expect(Object.keys(conv.po2i18next(po, { ...opt, ignoreCtx: true }).resources)).to.eql(['Open', 'One item|#|{{count}} items', 'One item|#|{{count}} items_plural'])
   })
 })
+
+describe('the charset check of a Buffer', () => {
+  const po2js = require('../cjs/po2js')
+  const header = (charset) => `msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=${charset}\\n"\n`
+
+  it('takes linear time on many empty lines (GHSA-m7h9-48qf-35rm)', () => {
+    // 200,000 empty lines took about 15 seconds, before the first msgid and after the only one
+    const start = Date.now()
+    po2js(Buffer.from('\n'.repeat(200000)))
+    po2js(Buffer.from(header('utf-8') + '\n'.repeat(200000)))
+    expect(Date.now() - start).to.be.below(2000)
+  })
+
+  it('reads the charset of the header', () => {
+    const entry = '\nmsgid "a"\nmsgstr "é"\n'
+    for (const before of ['', '# comment\n', '\n\n\n\n\n\n\n\n', '# comment\n\n\n\n\n\n\n\n', '          ', '\uFEFF']) {
+      const res = po2js(Buffer.from(before + header('UTF-8') + entry))
+      expect(res.charset).to.be('utf-8')
+      expect(res.translations[''].a.msgstr).to.eql(['é'])
+      expect(po2js(Buffer.from(before + header('windows-1251') + entry)).charset).to.be('windows-1251')
+      // a file with nothing but the header
+      expect(po2js(Buffer.from(before + header('windows-1251'))).charset).to.be('windows-1251')
+    }
+  })
+})
